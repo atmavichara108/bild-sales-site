@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { User, Order } from '../types';
+import { User, Order, WholesaleRequest } from '../types';
 
 interface AuthContextType {
   user: User | null;
@@ -9,6 +9,11 @@ interface AuthContextType {
   logout: () => void;
   orders: Order[];
   addOrder: (order: Order) => void;
+  updateOrderStatus: (orderId: string, status: Order['status']) => void;
+  wholesaleRequests: WholesaleRequest[];
+  addWholesaleRequest: (req: WholesaleRequest) => void;
+  updateWholesaleStatus: (id: string, status: WholesaleRequest['status']) => void;
+  paymentEnabled: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -30,6 +35,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch { return []; }
   });
 
+  const [wholesaleRequests, setWholesaleRequests] = useState<WholesaleRequest[]>(() => {
+    try {
+      const saved = localStorage.getItem('wholesale_requests');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  // Флаг: приём оплаты включён или работает режим «заявка без оплаты»
+  // По умолчанию выключен — см. спецификацию раздел 4.2
+  const paymentEnabled = false;
+
   const login = (email: string, _password: string): boolean => {
     if (email === ADMIN_EMAIL) {
       const adminUser: User = {
@@ -45,7 +61,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('user', JSON.stringify(adminUser));
       return true;
     }
-    // Simulate regular user login
     const mockUser: User = {
       id: 'user-' + Date.now(),
       email,
@@ -85,10 +100,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('orders', JSON.stringify(updated));
   };
 
+  const updateOrderStatus = (orderId: string, status: Order['status']) => {
+    const updated = orders.map(o => o.id === orderId ? { ...o, status } : o);
+    setOrders(updated);
+    localStorage.setItem('orders', JSON.stringify(updated));
+  };
+
+  const addWholesaleRequest = (req: WholesaleRequest) => {
+    const updated = [req, ...wholesaleRequests];
+    setWholesaleRequests(updated);
+    localStorage.setItem('wholesale_requests', JSON.stringify(updated));
+  };
+
+  const updateWholesaleStatus = (id: string, status: WholesaleRequest['status']) => {
+    const updated = wholesaleRequests.map(r => r.id === id ? { ...r, status } : r);
+    setWholesaleRequests(updated);
+    localStorage.setItem('wholesale_requests', JSON.stringify(updated));
+  };
+
   const isAdmin = user?.email === ADMIN_EMAIL;
 
   return (
-    <AuthContext.Provider value={{ user, isAdmin, login, register, logout, orders, addOrder }}>
+    <AuthContext.Provider value={{
+      user, isAdmin, login, register, logout,
+      orders, addOrder, updateOrderStatus,
+      wholesaleRequests, addWholesaleRequest, updateWholesaleStatus,
+      paymentEnabled
+    }}>
       {children}
     </AuthContext.Provider>
   );

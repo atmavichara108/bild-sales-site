@@ -100,18 +100,26 @@ export default function AccountPage() {
 
   const statusLabels: Record<string, string> = {
     new: 'Новый',
+    awaiting_payment: 'Ожидает оплаты',
     paid: 'Оплачен',
-    processing: 'В работе',
-    shipped: 'Отправлен',
+    confirming: 'На подтверждении',
+    purchasing: 'В закупке',
+    shipping: 'В пути',
     completed: 'Завершён',
+    cancelled: 'Отменён',
+    refund: 'Возврат',
   };
 
   const statusColors: Record<string, string> = {
     new: 'bg-blue-100 text-blue-700',
+    awaiting_payment: 'bg-yellow-100 text-yellow-700',
     paid: 'bg-green-100 text-green-700',
-    processing: 'bg-yellow-100 text-yellow-700',
-    shipped: 'bg-purple-100 text-purple-700',
+    confirming: 'bg-orange-100 text-orange-700',
+    purchasing: 'bg-purple-100 text-purple-700',
+    shipping: 'bg-indigo-100 text-indigo-700',
     completed: 'bg-gray-100 text-gray-700',
+    cancelled: 'bg-red-100 text-red-700',
+    refund: 'bg-red-100 text-red-700',
   };
 
   return (

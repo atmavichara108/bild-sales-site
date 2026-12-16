@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Package, DollarSign, Users, Download, Search, ChevronDown } from 'lucide-react';
+import { Package, DollarSign, Users, Download, Search, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { products } from '../data/products';
+import { OrderStatus } from '../types';
 
 export default function AdminPage() {
-  const { isAdmin, orders } = useAuth();
+  const { isAdmin, orders, updateOrderStatus, wholesaleRequests, updateWholesaleStatus } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'stats'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'wholesale' | 'stats'>('orders');
   const [searchQuery, setSearchQuery] = useState('');
 
   if (!isAdmin) {
@@ -22,7 +23,7 @@ export default function AdminPage() {
     );
   }
 
-  const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
+  const totalRevenue = orders.filter(o => o.paidOnline).reduce((sum, o) => sum + o.total, 0);
   const totalOrders = orders.length;
 
   const filteredProducts = products.filter(p =>
@@ -30,32 +31,59 @@ export default function AdminPage() {
     p.supplierArticle.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const statusLabels: Record<string, string> = {
+  const statusLabels: Record<OrderStatus, string> = {
     new: 'Новый',
+    awaiting_payment: 'Ожидает оплаты',
     paid: 'Оплачен',
-    processing: 'В работе',
-    shipped: 'Отправлен',
+    confirming: 'На подтверждении',
+    purchasing: 'В закупке',
+    shipping: 'В пути',
     completed: 'Завершён',
+    cancelled: 'Отменён',
+    refund: 'Возврат',
   };
 
-  const statusColors: Record<string, string> = {
+  const statusColors: Record<OrderStatus, string> = {
     new: 'bg-blue-100 text-blue-700',
+    awaiting_payment: 'bg-yellow-100 text-yellow-700',
     paid: 'bg-green-100 text-green-700',
-    processing: 'bg-yellow-100 text-yellow-700',
-    shipped: 'bg-purple-100 text-purple-700',
+    confirming: 'bg-orange-100 text-orange-700',
+    purchasing: 'bg-purple-100 text-purple-700',
+    shipping: 'bg-indigo-100 text-indigo-700',
     completed: 'bg-gray-100 text-gray-700',
+    cancelled: 'bg-red-100 text-red-700',
+    refund: 'bg-red-100 text-red-700',
+  };
+
+  const wholesaleStatusLabels: Record<string, string> = {
+    new: 'Новая',
+    processing: 'В работе',
+    quoted: 'Прайс отправлен',
+    completed: 'Завершена',
+    declined: 'Отклонена',
+  };
+
+  const wholesaleStatusColors: Record<string, string> = {
+    new: 'bg-blue-100 text-blue-700',
+    processing: 'bg-yellow-100 text-yellow-700',
+    quoted: 'bg-green-100 text-green-700',
+    completed: 'bg-gray-100 text-gray-700',
+    declined: 'bg-red-100 text-red-700',
   };
 
   const exportCSV = () => {
-    const headers = ['ID', 'Дата', 'Статус', 'Клиент', 'Телефон', 'Email', 'Сумма'];
+    const headers = ['ID', 'Дата', 'Статус', 'Клиент', 'Тип', 'Телефон', 'Email', 'Адрес', 'Сумма', 'Оплачен'];
     const rows = orders.map(o => [
       o.id,
       new Date(o.createdAt).toLocaleDateString('ru-RU'),
       statusLabels[o.status],
       o.customer.name,
+      o.customer.type,
       o.customer.phone,
       o.customer.email,
-      o.total.toString()
+      o.customer.address,
+      o.total.toString(),
+      o.paidOnline ? 'Да' : 'Нет'
     ]);
     const csv = [headers, ...rows].map(r => r.join(';')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -72,7 +100,7 @@ export default function AdminPage() {
       <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Админ-панель</h1>
 
       {/* Stats cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
         <div className="bg-white border border-gray-100 rounded-xl p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
@@ -98,10 +126,21 @@ export default function AdminPage() {
         <div className="bg-white border border-gray-100 rounded-xl p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Users size={20} className="text-purple-600" />
+              <FileText size={20} className="text-purple-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Товаров в каталоге</p>
+              <p className="text-sm text-gray-500">Опт-заявок</p>
+              <p className="text-xl font-bold text-gray-900">{wholesaleRequests.length}</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white border border-gray-100 rounded-xl p-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+              <Users size={20} className="text-amber-600" />
+            </div>
+            <div>
+              <p className="text-sm text-gray-500">Товаров</p>
               <p className="text-xl font-bold text-gray-900">{products.length}</p>
             </div>
           </div>
@@ -109,16 +148,16 @@ export default function AdminPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-gray-100 rounded-lg p-1 mb-6 w-fit">
-        {(['orders', 'products', 'stats'] as const).map(tab => (
+      <div className="flex gap-1 bg-gray-100 rounded-lg p-1 mb-6 w-fit overflow-x-auto">
+        {(['orders', 'wholesale', 'products', 'stats'] as const).map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
               activeTab === tab ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
             }`}
           >
-            {tab === 'orders' ? 'Заказы' : tab === 'products' ? 'Каталог' : 'Статистика'}
+            {tab === 'orders' ? 'Заказы' : tab === 'wholesale' ? 'Опт-заявки' : tab === 'products' ? 'Каталог' : 'Статистика'}
           </button>
         ))}
       </div>
@@ -150,7 +189,9 @@ export default function AdminPage() {
                       <th className="text-left px-4 py-3 font-medium text-gray-600">Клиент</th>
                       <th className="text-left px-4 py-3 font-medium text-gray-600">Телефон</th>
                       <th className="text-left px-4 py-3 font-medium text-gray-600">Сумма</th>
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Оплата</th>
                       <th className="text-left px-4 py-3 font-medium text-gray-600">Статус</th>
+                      <th className="text-left px-4 py-3 font-medium text-gray-600">Действия</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -162,15 +203,84 @@ export default function AdminPage() {
                         <td className="px-4 py-3 text-gray-600">{order.customer.phone}</td>
                         <td className="px-4 py-3 font-medium">{order.total.toLocaleString('ru-RU')} ₽</td>
                         <td className="px-4 py-3">
+                          <span className={`text-xs px-2 py-1 rounded-full font-medium ${order.paidOnline ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                            {order.paidOnline ? 'Оплачен' : 'Заявка'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
                           <span className={`text-xs px-2 py-1 rounded-full font-medium ${statusColors[order.status]}`}>
                             {statusLabels[order.status]}
                           </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <select
+                            value={order.status}
+                            onChange={(e) => updateOrderStatus(order.id, e.target.value as OrderStatus)}
+                            className="text-xs border border-gray-200 rounded px-2 py-1 focus:outline-none focus:border-primary-500"
+                          >
+                            {Object.entries(statusLabels).map(([key, label]) => (
+                              <option key={key} value={key}>{label}</option>
+                            ))}
+                          </select>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Wholesale requests tab */}
+      {activeTab === 'wholesale' && (
+        <div>
+          <h2 className="text-lg font-bold text-gray-900 mb-4">Оптовые заявки</h2>
+          {wholesaleRequests.length === 0 ? (
+            <div className="bg-gray-50 rounded-xl p-8 text-center text-gray-500">
+              Оптовых заявок пока нет
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {wholesaleRequests.map(req => (
+                <div key={req.id} className="bg-white border border-gray-100 rounded-xl p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-bold text-gray-900">{req.company}</span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${wholesaleStatusColors[req.status]}`}>
+                          {wholesaleStatusLabels[req.status]}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-500">
+                        {req.contactName} · {req.phone} · {req.email}
+                      </p>
+                      {req.inn && <p className="text-xs text-gray-400">ИНН: {req.inn}</p>}
+                      {req.city && <p className="text-xs text-gray-400">Город: {req.city}</p>}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={req.status}
+                        onChange={(e) => updateWholesaleStatus(req.id, e.target.value as any)}
+                        className="text-xs border border-gray-200 rounded px-2 py-1 focus:outline-none focus:border-primary-500"
+                      >
+                        {Object.entries(wholesaleStatusLabels).map(([key, label]) => (
+                          <option key={key} value={key}>{label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  {req.description && (
+                    <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-700">
+                      {req.description}
+                    </div>
+                  )}
+                  <p className="text-xs text-gray-400 mt-2">
+                    {new Date(req.createdAt).toLocaleString('ru-RU')}
+                  </p>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -235,6 +345,7 @@ export default function AdminPage() {
               <div className="space-y-2">
                 {Object.entries(statusLabels).map(([key, label]) => {
                   const count = orders.filter(o => o.status === key).length;
+                  if (count === 0) return null;
                   return (
                     <div key={key} className="flex items-center justify-between">
                       <span className="text-sm text-gray-700">{label}</span>
@@ -242,6 +353,7 @@ export default function AdminPage() {
                     </div>
                   );
                 })}
+                {orders.length === 0 && <p className="text-sm text-gray-400">Нет данных</p>}
               </div>
             </div>
             <div className="bg-gray-50 rounded-xl p-4">
@@ -252,13 +364,21 @@ export default function AdminPage() {
                   <span className="text-sm font-medium">{totalOrders}</span>
                 </div>
                 <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-700">Оплаченных</span>
+                  <span className="text-sm font-medium">{orders.filter(o => o.paidOnline).length}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-700">Заявок (без оплаты)</span>
+                  <span className="text-sm font-medium">{orders.filter(o => !o.paidOnline).length}</span>
+                </div>
+                <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-700">Общая выручка</span>
                   <span className="text-sm font-medium">{totalRevenue.toLocaleString('ru-RU')} ₽</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-700">Средний чек</span>
                   <span className="text-sm font-medium">
-                    {totalOrders > 0 ? Math.round(totalRevenue / totalOrders).toLocaleString('ru-RU') : 0} ₽
+                    {totalOrders > 0 ? Math.round(totalRevenue / Math.max(1, orders.filter(o => o.paidOnline).length)).toLocaleString('ru-RU') : 0} ₽
                   </span>
                 </div>
                 <div className="flex items-center justify-between">

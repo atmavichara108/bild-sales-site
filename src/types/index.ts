@@ -10,10 +10,12 @@ export interface Product {
   specs: Record<string, string>;
   inStock: boolean;
   deliveryDays: number;
+  deliveryDaysMax?: number;
   supplierArticle: string;
   isWholesale?: boolean;
   brand?: string;
   unit?: string;
+  minOrder?: number;
 }
 
 export interface Category {
@@ -35,14 +37,30 @@ export interface CartItem {
   quantity: number;
 }
 
+// Статусы заказа согласно спецификации:
+// новый → ожидает оплаты → оплачен → на подтверждении → в закупке → в пути → завершён
+// Боковые: отменён, возврат
+export type OrderStatus =
+  | 'new'
+  | 'awaiting_payment'
+  | 'paid'
+  | 'confirming'
+  | 'purchasing'
+  | 'shipping'
+  | 'completed'
+  | 'cancelled'
+  | 'refund';
+
 export interface Order {
   id: string;
   items: CartItem[];
   total: number;
-  status: 'new' | 'paid' | 'processing' | 'shipped' | 'completed';
+  status: OrderStatus;
   customer: CustomerInfo;
   createdAt: string;
   paymentMethod: string;
+  paidOnline: boolean;
+  note?: string;
 }
 
 export interface CustomerInfo {
@@ -64,4 +82,17 @@ export interface User {
   type: 'individual' | 'ip' | 'company';
   isWholesale: boolean;
   orders: Order[];
+}
+
+export interface WholesaleRequest {
+  id: string;
+  company: string;
+  inn: string;
+  contactName: string;
+  phone: string;
+  email: string;
+  city: string;
+  description: string;
+  status: 'new' | 'processing' | 'quoted' | 'completed' | 'declined';
+  createdAt: string;
 }

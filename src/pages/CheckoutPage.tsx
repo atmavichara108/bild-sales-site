@@ -57,6 +57,8 @@ export default function CheckoutPage() {
     );
   }
 
+  const { paymentEnabled } = useAuth();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newOrderId = 'SM-' + Date.now().toString(36).toUpperCase();
@@ -64,10 +66,11 @@ export default function CheckoutPage() {
       id: newOrderId,
       items: [...items],
       total: totalPrice,
-      status: 'new' as const,
+      status: paymentEnabled ? ('awaiting_payment' as const) : ('new' as const),
       customer,
       createdAt: new Date().toISOString(),
-      paymentMethod: 'online',
+      paymentMethod: paymentEnabled ? 'online' : 'request',
+      paidOnline: false,
     };
     addOrder(order);
     setOrderId(newOrderId);
@@ -249,10 +252,15 @@ export default function CheckoutPage() {
               type="submit"
               className="w-full mt-6 bg-primary-600 text-white py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors"
             >
-              Оформить заказ
+              {paymentEnabled ? 'Перейти к оплате' : 'Оформить заявку'}
             </button>
+            {!paymentEnabled && (
+              <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-xs text-yellow-800">
+                <strong>Режим заявки:</strong> Онлайн-оплата временно недоступна. После оформления менеджер свяжется с вами для согласования оплаты и условий.
+              </div>
+            )}
             <p className="text-xs text-gray-400 text-center mt-3">
-              Нажимая кнопку, вы соглашаетесь с условиями обработки данных
+              Нажимая кнопку, вы соглашаетесь с <a href="/terms" className="underline">условиями оферты</a> и <a href="/privacy" className="underline">политикой обработки ПДн</a>
             </p>
           </div>
         </div>

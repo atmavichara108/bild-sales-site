@@ -86,9 +86,14 @@ export default function ProductPage() {
           </div>
 
           {/* Delivery */}
-          <div className="flex items-center gap-2 text-sm text-gray-600 mb-6">
+          <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
             <Clock size={18} className="text-primary-500" />
-            <span>Срок поставки: <strong>{product.deliveryDays} дней</strong></span>
+            <span>Срок поставки: <strong>{product.deliveryDays}{product.deliveryDaysMax ? `–${product.deliveryDaysMax}` : ''} дней</strong></span>
+          </div>
+
+          {/* Оговорка о подтверждении */}
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-6 text-sm text-amber-800">
+            <strong>Обратите внимание:</strong> цена и финальная комплектация подтверждаются менеджером после оформления заказа. Срок поставки ориентировочный и зависит от наличия у поставщика.
           </div>
 
           {/* Quantity & Add to cart */}
@@ -124,6 +129,16 @@ export default function ProductPage() {
               )}
             </button>
           </div>
+
+          {/* Wholesale badge */}
+          {product.isWholesale && (
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-xs bg-accent-500 text-white px-2 py-1 rounded-md font-medium">Доступно оптом</span>
+              {product.minOrder && (
+                <span className="text-xs text-gray-500">от {product.minOrder} {product.unit || 'шт'}</span>
+              )}
+            </div>
+          )}
 
           {/* Article */}
           <p className="text-xs text-gray-400">
