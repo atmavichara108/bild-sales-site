@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
@@ -14,10 +14,13 @@ import AdminPage from './pages/AdminPage';
 import WholesalePage from './pages/WholesalePage';
 import AboutPage from './pages/AboutPage';
 import ContactsPage from './pages/ContactsPage';
+import HowWeWorkPage from './pages/HowWeWorkPage';
+import TermsPage from './pages/TermsPage';
+import PrivacyPage from './pages/PrivacyPage';
 
 function ScrollToTop() {
-  const { pathname } = window.location;
-  React.useEffect(() => {
+  const { pathname } = useLocation();
+  useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
   return null;
@@ -28,6 +31,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
+          <ScrollToTop />
           <div className="min-h-screen flex flex-col bg-white">
             <Header />
             <main className="flex-1">
@@ -42,6 +46,9 @@ export default function App() {
                 <Route path="/wholesale" element={<WholesalePage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/contacts" element={<ContactsPage />} />
+                <Route path="/how-we-work" element={<HowWeWorkPage />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
               </Routes>
             </main>
             <Footer />

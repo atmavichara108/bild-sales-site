@@ -73,6 +73,13 @@ export default function CheckoutPage() {
       paidOnline: false,
     };
     addOrder(order);
+
+    // Имитация уведомления менеджеру (в продакшене — Telegram-бот / email)
+    console.log('[NOTIFICATION] Новый заказ:', newOrderId);
+    console.log('[NOTIFICATION] Сумма:', totalPrice, '₽');
+    console.log('[NOTIFICATION] Клиент:', customer.name, customer.phone);
+    // В будущем: fetch('/api/notify', { method: 'POST', body: JSON.stringify({ order }) })
+
     setOrderId(newOrderId);
     setOrderPlaced(true);
     clearCart();

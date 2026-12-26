@@ -121,8 +121,8 @@ export default function Header() {
           <Link to="/wholesale" className="text-gray-600 hover:text-primary-600 transition-colors">
             Опт
           </Link>
-          <Link to="/about" className="text-gray-600 hover:text-primary-600 transition-colors">
-            О нас
+          <Link to="/how-we-work" className="text-gray-600 hover:text-primary-600 transition-colors">
+            Как мы работаем
           </Link>
           <Link to="/contacts" className="text-gray-600 hover:text-primary-600 transition-colors">
             Контакты
@@ -155,6 +155,7 @@ export default function Header() {
               <Link to="/catalog?category=finishing" onClick={() => setMobileMenuOpen(false)} className="py-2 text-gray-600 border-b border-gray-50">Отделочные материалы</Link>
               <Link to="/catalog?category=tiles-ceramic" onClick={() => setMobileMenuOpen(false)} className="py-2 text-gray-600 border-b border-gray-50">Плитка и керамогранит</Link>
               <Link to="/wholesale" onClick={() => setMobileMenuOpen(false)} className="py-2 text-gray-600 border-b border-gray-50">Оптовикам</Link>
+              <Link to="/how-we-work" onClick={() => setMobileMenuOpen(false)} className="py-2 text-gray-600 border-b border-gray-50">Как мы работаем</Link>
               <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="py-2 text-gray-600 border-b border-gray-50">О нас</Link>
               <Link to="/contacts" onClick={() => setMobileMenuOpen(false)} className="py-2 text-gray-600 border-b border-gray-50">Контакты</Link>
               <Link to="/account" onClick={() => setMobileMenuOpen(false)} className="py-2 text-gray-600 border-b border-gray-50">

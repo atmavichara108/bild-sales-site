@@ -49,10 +49,11 @@ export default function Footer() {
             <h3 className="font-semibold text-white mb-4">Информация</h3>
             <ul className="space-y-2 text-sm">
               <li><Link to="/about" className="hover:text-white transition-colors">О компании</Link></li>
+              <li><Link to="/how-we-work" className="hover:text-white transition-colors">Как мы работаем</Link></li>
               <li><Link to="/wholesale" className="hover:text-white transition-colors">Оптовикам</Link></li>
               <li><Link to="/contacts" className="hover:text-white transition-colors">Контакты</Link></li>
-              <li><a href="#" className="hover:text-white transition-colors">Доставка и оплата</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Политика конфиденциальности</a></li>
+              <li><Link to="/terms" className="hover:text-white transition-colors">Оферта</Link></li>
+              <li><Link to="/privacy" className="hover:text-white transition-colors">Политика ПДн</Link></li>
             </ul>
           </div>
 

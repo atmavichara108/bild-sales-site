@@ -129,9 +129,9 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {[
               { step: '1', title: 'Выберите товар', desc: 'Найдите нужные материалы в каталоге', icon: 'fa-search' },
-              { step: '2', title: 'Оформите заказ', desc: 'Оплатите онлайн — 100% предоплата', icon: 'fa-credit-card' },
-              { step: '3', title: 'Мы доставляем', desc: 'Заказываем у поставщика и доставляем', icon: 'fa-truck' },
-              { step: '4', title: 'Получаете товар', desc: 'Получаете заказ с доставкой до двери', icon: 'fa-box-open' },
+              { step: '2', title: 'Оформите заказ', desc: 'Менеджер подтвердит цену и срок', icon: 'fa-clipboard-check' },
+              { step: '3', title: 'Оплатите', desc: '100% предоплата после подтверждения', icon: 'fa-credit-card' },
+              { step: '4', title: 'Получите товар', desc: 'Доставка 14–30 дней до двери', icon: 'fa-box-open' },
             ].map(item => (
               <div key={item.step} className="text-center">
                 <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -144,6 +144,52 @@ export default function HomePage() {
                 <p className="text-sm text-gray-600">{item.desc}</p>
               </div>
             ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link to="/how-we-work" className="text-primary-600 hover:text-primary-700 font-medium text-sm inline-flex items-center gap-1">
+              Подробнее о процессе <ChevronRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Trust signals */}
+      <section className="py-12 md:py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 text-center mb-10">Почему нам доверяют</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white rounded-xl p-6 border border-gray-100">
+              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                <Shield className="text-green-600" size={24} />
+              </div>
+              <h3 className="font-semibold text-gray-900 mb-2">Контроль качества</h3>
+              <p className="text-sm text-gray-600">
+                Проверяем каждую партию перед отправкой. Фотоотчёт по запросу. Гарантия на товары от производителя.
+              </p>
+            </div>
+            <div className="bg-white rounded-xl p-6 border border-gray-100">
+              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                <Truck className="text-blue-600" size={24} />
+              </div>
+              <h3 className="font-semibold text-gray-900 mb-2">Прозрачные сроки</h3>
+              <p className="text-sm text-gray-600">
+                Указываем ориентировочный срок 14–30 дней. Предупреждаем о задержках заранее. Менеджер на связи.
+              </p>
+            </div>
+            <div className="bg-white rounded-xl p-6 border border-gray-100">
+              <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mb-4">
+                <Percent className="text-amber-600" size={24} />
+              </div>
+              <h3 className="font-semibold text-gray-900 mb-2">Честные цены</h3>
+              <p className="text-sm text-gray-600">
+                Наценка 10–20%. Цена подтверждается менеджером до оплаты. Никаких скрытых платежей.
+              </p>
+            </div>
+          </div>
+          <div className="text-center mt-8">
+            <Link to="/how-we-work" className="text-primary-600 hover:text-primary-700 font-medium text-sm inline-flex items-center gap-1">
+              Подробнее о процессе работы <ChevronRight size={16} />
+            </Link>
           </div>
         </div>
       </section>
